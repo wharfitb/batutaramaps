@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <title>WHARF - Batutara Control Station</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+    <link rel="stylesheet" href="css/qgis2web.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+    <link rel="stylesheet" href="css/leaflet.photon.css">
+
+    <style>
+        /* --- CYBER TECH GRAND DESIGN VARIABLES --- */
+        :root {
+            --bg-dark-navy: #060d1a;
+            --bg-solid-navy: #001a4d;
+            --accent-cyber-cyan: #00f5ff;
+            --glass-bg: rgba(10, 25, 47, 0.85);
+            --glass-border: rgba(0, 245, 255, 0.2);
+            --neon-glow: 0 0 20px rgba(0, 245, 255, 0.25);
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: 'Lexend', sans-serif;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark-navy);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 1. PREMIUM TOP HEADER --- */
+        .webgis-header {
+            width: 100%;
+            height: var(--header-height);
+            background: linear-gradient(90deg, #0a192f 0%, #00112c 100%);
+            border-bottom: 2px solid rgba(0, 245, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+            z-index: 1100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left .logo-icon {
+            font-size: 24px;
+            color: var(--accent-cyber-cyan);
+            text-shadow: 0 0 10px var(--accent-cyber-cyan);
+        }
+
+        .header-left h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header-left p {
+            font-size: 11px;
+            color: #64748b;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge {
+            background: rgba(0, 245, 255, 0.08);
+            border: 1px solid var(--accent-cyber-cyan);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-cyber-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-cyber-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-cyber-cyan);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* --- 2. FLOATING MAP FRAME WITH MARGINS --- */
+        .workspace-wrapper {
+            flex: 1;
+            padding: 20px;
+            position: relative;
+            width: 100%;
+            height: calc(100% - var(--header-height));
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), var(--neon-glow);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background-color: #0b111e;
+        }
+
+        /* --- 3. HUD CONTROL SWITCHER PANEL --- */
+        .cyber-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 16px;
+            width: 290px;
+            max-height: calc(100% - 40px);
+            overflow-y: auto;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .cyber-panel::-webkit-scrollbar { width: 4px; }
+        .cyber-panel::-webkit-scrollbar-thumb { background: var(--accent-cyber-cyan); border-radius: 10px; }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-cyber-cyan);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .group-title {
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            margin: 12px 0 6px 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cyber-label {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 11px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        .cyber-label:hover {
+            background: rgba(0, 245, 255, 0.06);
+            border-color: rgba(0, 245, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .cyber-label input {
+            margin-right: 10px;
+            accent-color: var(--accent-cyber-cyan);
+            cursor: pointer;
+            width: 14px;
+            height: 14px;
+        }
+
+        /* --- 4. FLOATING REGIONAL OVERLAY --- */
+        .cyber-stats {
+            position: absolute;
+            bottom: 40px; /* Dinaikkan sedikit agar tidak menabrak Leaflet Attribution Control */
+            right: 20px;
+            z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            pointer-events: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            text-align: right;
+        }
+
+        .cyber-stats h4 {
+            font-size: 12px;
+            color: #ffffff;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .cyber-stats p {
+            font-size: 9px;
+            color: var(--accent-cyber-cyan);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        /* --- CUSTOM LEAFLET ATTRIBUTION STYLING --- */
+        .leaflet-container .leaflet-control-attribution {
+            background: rgba(6, 13, 26, 0.8) !important;
+            color: #64748b !important;
+            border-top-left-radius: 8px;
+            border: 1px solid rgba(0, 245, 255, 0.1);
+            font-size: 10px;
+        }
+        .leaflet-container .leaflet-control-attribution a {
+            color: var(--accent-cyber-cyan) !important;
+            text-decoration: none;
+        }
+
+        /* --- OVERRIDE LEAFLET ZOOM BUTTONS --- */
+        .leaflet-bar { border: none !important; box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important; }
+        .leaflet-bar a {
+            background: var(--glass-bg) !important; color: #ffffff !important;
+            border-bottom: 1px solid rgba(0,245,255,0.2) !important; backdrop-filter: blur(8px);
+        }
+        .leaflet-bar a:hover { color: var(--accent-cyber-cyan) !important; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* --- 5. RESPONSIVE WEB DESIGN (MEDIA QUERIES) --- */
+        @media (max-width: 768px) {
+            body, html {
+                overflow-y: auto; /* Izinkan scroll halaman utuh jika dibutuhkan */
+            }
+            .webgis-header {
+                padding: 0 15px;
+                height: auto;
+                min-height: 70px;
+                flex-direction: column;
+                justify-content: center;
+                gap: 8px;
+                padding: 10px 15px;
+            }
+            .header-left {
+                text-align: center;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .header-left h1 { font-size: 16px; }
+            .header-left p { font-size: 9px; }
+            .status-badge { font-size: 10px; padding: 4px 10px; }
+
+            .workspace-wrapper {
+                height: auto;
+                min-height: calc(100vh - 100px);
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .map-frame {
+                height: 55vh; /* Berikan porsi tinggi ideal untuk peta di mobile */
+                order: 1;
+            }
+            .cyber-panel {
+                position: static; /* Lepas dari floating mode di mobile */
+                width: 100%;
+                max-height: none;
+                order: 2;
+                box-shadow: none;
+            }
+            .cyber-stats {
+                position: absolute;
+                bottom: 30px;
+                right: 10px;
+                padding: 6px 10px;
+            }
+            .cyber-stats h4 { font-size: 10px; }
+            .cyber-stats p { font-size: 8px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="webgis-header">
+        <div class="header-left">
+            <i class="bi bi-shield-shaded logo-icon"></i>
+            <div>
+                <h1>WHARF</h1>
+                <p>WebGIS for Hydrographic Research Framework</p>
+            </div>
+        </div>
+        <div class="status-badge">
+            <div class="pulse-dot"></div> multibeam bathymetric data
+        </div>
+    </header>
+
+    <div class="workspace-wrapper">
+        <div class="map-frame">
+            
+            <div class="cyber-panel">
+                <div class="panel-title"><i class="bi bi-sliders"></i> WORKSPACE CORE</div>
+                
+                <div class="group-title">Basemap Environment</div>
+                <label class="cyber-label">
+                    <input type="radio" name="basemap" id="base-street" checked onchange="switchBasemapEngine()">
+                    🌐 Google Maps Street
+                </label>
+                <label class="cyber-label">
+                    <input type="radio" name="basemap" id="base-sat" onchange="switchBasemapEngine()">
+                    🛰️ Google Maps Satellite
+                </label>
+                <label class="cyber-label">
+                    <input type="radio" name="basemap" id="base-dark" onchange="switchBasemapEngine()">
+                    🌌 CartoDB Dark Matter
+                </label>
+
+                <div class="group-title">High-Res Terrain Models</div>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-depth" checked onchange="syncOverlayEngine()">
+                    📊 Bathymetry (Depth) Map
+                </label>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-relief" checked onchange="syncOverlayEngine()">
+                    🏔️ Shaded Relief Model
+                </label>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-slope" checked onchange="syncOverlayEngine()">
+                    📐 Slope Terrain Analysis
+                </label>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-backscatter" checked onchange="syncOverlayEngine()">
+                    📡 Acoustic Backscatter Data
+                </label>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-tri" checked onchange="syncOverlayEngine()">
+                    📈 Terrain Roughness Index (TRI)
+                </label>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-aspect" checked onchange="syncOverlayEngine()">
+                    🧭 Aspect (Compass Direction)
+                </label>
+                <label class="cyber-label">
+                    <input type="checkbox" id="chk-subaerial" checked onchange="syncOverlayEngine()">
+                    🌋 Subaerial Topography
+                </label>
+            </div>
+
+            <div class="cyber-stats">
+                <h4>BATUTARA VOLCANO</h4>
+                <p>Flores Sea Region &bull; Research Grid</p>
+            </div>
+
+            <div id="map"></div>
+
+        </div>
+    </div>
+
+    <script src="js/qgis2web_expressions.js"></script>
+    <script src="js/leaflet.js"></script>
+    <script src="js/L.Control.Layers.Tree.min.js"></script>
+    <script src="js/leaflet.rotatedMarker.js"></script>
+    <script src="js/leaflet.pattern.js"></script>
+    <script src="js/leaflet-hash.js"></script>
+    <script src="js/Autolinker.min.js"></script>
+    <script src="js/rbush.min.js"></script>
+    <script src="js/labelgun.min.js"></script>
+    <script src="js/labels.js"></script>
+    <script src="js/leaflet.photon.js"></script>
+    
+    <script>
+        // --- 1. CORE MAP ENGINE MAP INITIALIZATION ---
+        // Mengaktifkan kembali zoomControl secara default (atau diatur lewat bottomleft) dan mengizinkan attribution
+        var map = L.map('map', {
+            zoomControl: false, 
+            maxZoom: 28, 
+            minZoom: 1,
+            attributionControl: true // Diaktifkan untuk menampung teks qgis2web & basemap
+        }).fitBounds([[-7.999703885582202,123.39662931326195],[-7.60401723411305,123.88450718680164]]);
+        
+        var hash = new L.Hash(map);
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        
+        L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+        // Prefiks atribusi default untuk menghargai tool pembuat (qgis2web)
+        map.attributionControl.setPrefix('Made with <a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a>');
+
+        // --- 2. LAYER ORDER STACKING ENGINE (PANES) ---
+        map.createPane('pane_Basemaps'); map.getPane('pane_Basemaps').style.zIndex = 400;
+        map.createPane('pane_batutara_relief_0'); map.getPane('pane_batutara_relief_0').style.zIndex = 401;
+        map.createPane('pane_batutara_slope_1'); map.getPane('pane_batutara_slope_1').style.zIndex = 402;
+        map.createPane('pane_batutara_subaerial_2'); map.getPane('pane_batutara_subaerial_2').style.zIndex = 403;
+        map.createPane('pane_batutara_TRI_3'); map.getPane('pane_batutara_TRI_3').style.zIndex = 404;
+        map.createPane('pane_batutara_aspect_4'); map.getPane('pane_batutara_aspect_4').style.zIndex = 405;
+        map.createPane('pane_batutara_backscatter_5'); map.getPane('pane_batutara_backscatter_5').style.zIndex = 406;
+        map.createPane('pane_batutara_depth_6'); map.getPane('pane_batutara_depth_6').style.zIndex = 407;
+
+        // --- 3. INVENTORY BASEMAP OBJECTS (With Basemap Attribution Credits) ---
+        var basemap_Street = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { 
+            pane: 'pane_Basemaps', 
+            maxZoom: 28,
+            attribution: '&copy; Google Maps Street'
+        });
+        var basemap_Sat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { 
+            pane: 'pane_Basemaps', 
+            maxZoom: 28,
+            attribution: '&copy; Google Maps Satellite'
+        });
+        var basemap_Dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { 
+            pane: 'pane_Basemaps', 
+            maxZoom: 28,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        });
+        
+        // Load default basemap saat inisialisasi awal
+        map.addLayer(basemap_Street);
+
+        // --- 4. RASTER DATA OVERLAYS FROM ORIGINAL COORDS ---
+        var img_bounds_0_5 = [[-7.988909718893674,123.45236870011624],[-7.614120791972664,123.82817635588896]];
+        var img_bounds_6 = [[-7.98956497569587,123.45250383362914],[-7.614775902795621,123.8283122323435]];
+
+        var layer_batutara_relief_0 = new L.imageOverlay('data/batutara_relief_0.png', img_bounds_0_5, {pane: 'pane_batutara_relief_0'}); map.addLayer(layer_batutara_relief_0);
+        var layer_batutara_slope_1 = new L.imageOverlay('data/batutara_slope_1.png', img_bounds_0_5, {pane: 'pane_batutara_slope_1'}); map.addLayer(layer_batutara_slope_1);
+        var layer_batutara_subaerial_2 = new L.imageOverlay('data/batutara_subaerial_2.png', img_bounds_0_5, {pane: 'pane_batutara_subaerial_2'}); map.addLayer(layer_batutara_subaerial_2);
+        var layer_batutara_TRI_3 = new L.imageOverlay('data/batutara_TRI_3.png', img_bounds_0_5, {pane: 'pane_batutara_TRI_3'}); map.addLayer(layer_batutara_TRI_3);
+        var layer_batutara_aspect_4 = new L.imageOverlay('data/batutara_aspect_4.png', img_bounds_0_5, {pane: 'pane_batutara_aspect_4'}); map.addLayer(layer_batutara_aspect_4);
+        var layer_batutara_backscatter_5 = new L.imageOverlay('data/batutara_backscatter_5.png', img_bounds_0_5, {pane: 'pane_batutara_backscatter_5'}); map.addLayer(layer_batutara_backscatter_5);
+        var layer_batutara_depth_6 = new L.imageOverlay('data/batutara_depth_6.png', img_bounds_6, {pane: 'pane_batutara_depth_6'}); map.addLayer(layer_batutara_depth_6);
+
+        var bounds_group = new L.featureGroup([layer_batutara_relief_0, layer_batutara_slope_1, layer_batutara_subaerial_2, layer_batutara_TRI_3, layer_batutara_aspect_4, layer_batutara_backscatter_5, layer_batutara_depth_6]);
+
+        L.ImageOverlay.include({ getBounds: function () { return this._bounds; } });
+
+        // --- 5. INTERACTIVE SWITCHING CONTROLLER ENGINE ---
+        function switchBasemapEngine() {
+            var streetChecked = document.getElementById('base-street').checked;
+            var satChecked = document.getElementById('base-sat').checked;
+            var darkChecked = document.getElementById('base-dark').checked;
+
+            if (map.hasLayer(basemap_Street)) map.removeLayer(basemap_Street);
+            if (map.hasLayer(basemap_Sat)) map.removeLayer(basemap_Sat);
+            if (map.hasLayer(basemap_Dark)) map.removeLayer(basemap_Dark);
+
+            if (streetChecked) map.addLayer(basemap_Street);
+            if (satChecked) map.addLayer(basemap_Sat);
+            if (darkChecked) map.addLayer(basemap_Dark);
+        }
+
+        function syncOverlayEngine() {
+            var depthOn = document.getElementById('chk-depth').checked;
+            var reliefOn = document.getElementById('chk-relief').checked;
+            var slopeOn = document.getElementById('chk-slope').checked;
+            var backOn = document.getElementById('chk-backscatter').checked;
+            var triOn = document.getElementById('chk-tri').checked;
+            var aspectOn = document.getElementById('chk-aspect').checked;
+            var subaerialOn = document.getElementById('chk-subaerial').checked;
+
+            depthOn ? (!map.hasLayer(layer_batutara_depth_6) && map.addLayer(layer_batutara_depth_6)) : (map.hasLayer(layer_batutara_depth_6) && map.removeLayer(layer_batutara_depth_6));
+            reliefOn ? (!map.hasLayer(layer_batutara_relief_0) && map.addLayer(layer_batutara_relief_0)) : (map.hasLayer(layer_batutara_relief_0) && map.removeLayer(layer_batutara_relief_0));
+            slopeOn ? (!map.hasLayer(layer_batutara_slope_1) && map.addLayer(layer_batutara_slope_1)) : (map.hasLayer(layer_batutara_slope_1) && map.removeLayer(layer_batutara_slope_1));
+            backOn ? (!map.hasLayer(layer_batutara_backscatter_5) && map.addLayer(layer_batutara_backscatter_5)) : (map.hasLayer(layer_batutara_backscatter_5) && map.removeLayer(layer_batutara_backscatter_5));
+            triOn ? (!map.hasLayer(layer_batutara_TRI_3) && map.addLayer(layer_batutara_TRI_3)) : (map.hasLayer(layer_batutara_TRI_3) && map.removeLayer(layer_batutara_TRI_3));
+            aspectOn ? (!map.hasLayer(layer_batutara_aspect_4) && map.addLayer(layer_batutara_aspect_4)) : (map.hasLayer(layer_batutara_aspect_4) && map.removeLayer(layer_batutara_aspect_4));
+            subaerialOn ? (!map.hasLayer(layer_batutara_subaerial_2) && map.addLayer(layer_batutara_subaerial_2)) : (map.hasLayer(layer_batutara_subaerial_2) && map.removeLayer(layer_batutara_subaerial_2));
+        }
+
+        // --- 6. POPUP CORE ENGINE FUNCTIONALITIES ---
+        function removeEmptyRowsFromPopupContent(content, feature) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var rows = tempDiv.querySelectorAll('tr');
+            for (var i = 0; i < rows.length; i++) {
+                var td = rows[i].querySelector('td.visible-with-data');
+                var key = td ? td.id : '';
+                if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                    rows[i].parentNode.removeChild(rows[i]);
+                }
+            }
+            return tempDiv.innerHTML;
+        }
+
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() { popup.update(); }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio'); audio.controls = true; audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video'); video.controls = true; video.src = src;
+                    video.style.width = "400px"; video.style.height = "300px"; video.style.maxHeight = "60vh"; video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    video.addEventListener('loadedmetadata', function() { popup.update(); });
+                    setTimeout(function() { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+    </script>        
+</body>
+
+</html>
