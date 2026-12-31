@@ -432,7 +432,7 @@
         map.createPane('pane_batutara_subaerial_2'); map.getPane('pane_batutara_subaerial_2').style.zIndex = 403;
         map.createPane('pane_batutara_TRI_3'); map.getPane('pane_batutara_TRI_3').style.zIndex = 404;
         map.createPane('pane_batutara_aspect_4'); map.getPane('pane_batutara_aspect_4').style.zIndex = 405;
-        map.createPane('pane_batutara_backscatter_5'); map.getPane('pane_batutara_backscatter_5').style.zIndex = 406;
+        map.createPane('pane_backscatter'); map.getPane('pane_backscatter').style.zIndex = 406;
         map.createPane('pane_batutara_depth_6'); map.getPane('pane_batutara_depth_6').style.zIndex = 407;
 
         // --- 3. INVENTORY BASEMAP OBJECTS (With Basemap Attribution Credits) ---
@@ -464,10 +464,10 @@
         var layer_batutara_subaerial_2 = new L.imageOverlay('data/batutara_subaerial_2.png', img_bounds_0_5, {pane: 'pane_batutara_subaerial_2'}); map.addLayer(layer_batutara_subaerial_2);
         var layer_batutara_TRI_3 = new L.imageOverlay('data/batutara_TRI_3.png', img_bounds_0_5, {pane: 'pane_batutara_TRI_3'}); map.addLayer(layer_batutara_TRI_3);
         var layer_batutara_aspect_4 = new L.imageOverlay('data/batutara_aspect_4.png', img_bounds_0_5, {pane: 'pane_batutara_aspect_4'}); map.addLayer(layer_batutara_aspect_4);
-        var layer_batutara_backscatter_5 = new L.imageOverlay('data/batutara_backscatter_5.png', img_bounds_0_5, {pane: 'pane_batutara_backscatter_5'}); map.addLayer(layer_batutara_backscatter_5);
+        var layer_backscatter = new L.imageOverlay('data/backscatter.tiff', img_bounds_0_5, {pane: 'pane_backscatter'}); map.addLayer(layer_backscatter);
         var layer_batutara_depth_6 = new L.imageOverlay('data/batutara_depth_6.png', img_bounds_6, {pane: 'pane_batutara_depth_6'}); map.addLayer(layer_batutara_depth_6);
 
-        var bounds_group = new L.featureGroup([layer_batutara_relief_0, layer_batutara_slope_1, layer_batutara_subaerial_2, layer_batutara_TRI_3, layer_batutara_aspect_4, layer_batutara_backscatter_5, layer_batutara_depth_6]);
+        var bounds_group = new L.featureGroup([layer_batutara_relief_0, layer_batutara_slope_1, layer_batutara_subaerial_2, layer_batutara_TRI_3, layer_batutara_aspect_4, layer_backscatter, layer_batutara_depth_6]);
 
         L.ImageOverlay.include({ getBounds: function () { return this._bounds; } });
 
@@ -498,7 +498,7 @@
             depthOn ? (!map.hasLayer(layer_batutara_depth_6) && map.addLayer(layer_batutara_depth_6)) : (map.hasLayer(layer_batutara_depth_6) && map.removeLayer(layer_batutara_depth_6));
             reliefOn ? (!map.hasLayer(layer_batutara_relief_0) && map.addLayer(layer_batutara_relief_0)) : (map.hasLayer(layer_batutara_relief_0) && map.removeLayer(layer_batutara_relief_0));
             slopeOn ? (!map.hasLayer(layer_batutara_slope_1) && map.addLayer(layer_batutara_slope_1)) : (map.hasLayer(layer_batutara_slope_1) && map.removeLayer(layer_batutara_slope_1));
-            backOn ? (!map.hasLayer(layer_batutara_backscatter_5) && map.addLayer(layer_batutara_backscatter_5)) : (map.hasLayer(layer_batutara_backscatter_5) && map.removeLayer(layer_batutara_backscatter_5));
+            backOn ? (!map.hasLayer(layer_backscatter) && map.addLayer(layer_backscatter)) : (map.hasLayer(layer_backscatter) && map.removeLayer(layer_backscatter));
             triOn ? (!map.hasLayer(layer_batutara_TRI_3) && map.addLayer(layer_batutara_TRI_3)) : (map.hasLayer(layer_batutara_TRI_3) && map.removeLayer(layer_batutara_TRI_3));
             aspectOn ? (!map.hasLayer(layer_batutara_aspect_4) && map.addLayer(layer_batutara_aspect_4)) : (map.hasLayer(layer_batutara_aspect_4) && map.removeLayer(layer_batutara_aspect_4));
             subaerialOn ? (!map.hasLayer(layer_batutara_subaerial_2) && map.addLayer(layer_batutara_subaerial_2)) : (map.hasLayer(layer_batutara_subaerial_2) && map.removeLayer(layer_batutara_subaerial_2));
