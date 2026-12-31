@@ -376,12 +376,8 @@
                     📈 Terrain Roughness Index (TRI)
                 </label>
                 <label class="cyber-label">
-                    <input type="checkbox" id="chk-aspect" checked onchange="syncOverlayEngine()">
-                    🧭 Aspect (Compass Direction)
-                </label>
-                <label class="cyber-label">
                     <input type="checkbox" id="chk-subaerial" checked onchange="syncOverlayEngine()">
-                    🌋 Subaerial Topography
+                    🌋 Geomorphons
                 </label>
             </div>
 
@@ -427,13 +423,12 @@
 
         // --- 2. LAYER ORDER STACKING ENGINE (PANES) ---
         map.createPane('pane_Basemaps'); map.getPane('pane_Basemaps').style.zIndex = 400;
-        map.createPane('pane_batutara_relief_0'); map.getPane('pane_batutara_relief_0').style.zIndex = 401;
-        map.createPane('pane_batutara_slope_1'); map.getPane('pane_batutara_slope_1').style.zIndex = 402;
-        map.createPane('pane_batutara_subaerial_2'); map.getPane('pane_batutara_subaerial_2').style.zIndex = 403;
-        map.createPane('pane_batutara_TRI_3'); map.getPane('pane_batutara_TRI_3').style.zIndex = 404;
-        map.createPane('pane_batutara_aspect_4'); map.getPane('pane_batutara_aspect_4').style.zIndex = 405;
+        map.createPane('pane_relief_flow'); map.getPane('pane_relief_flow').style.zIndex = 401;
+        map.createPane('pane_slope'); map.getPane('pane_slope').style.zIndex = 402;
+        map.createPane('pane_geomorphons'); map.getPane('pane_geomorphons').style.zIndex = 403;
+        map.createPane('pane_TRI'); map.getPane('pane_TRI').style.zIndex = 404;
         map.createPane('pane_backscatter'); map.getPane('pane_backscatter').style.zIndex = 406;
-        map.createPane('pane_batutara_depth_6'); map.getPane('pane_batutara_depth_6').style.zIndex = 407;
+        map.createPane('pane_bathy_elev'); map.getPane('pane_bathy_elev').style.zIndex = 407;
 
         // --- 3. INVENTORY BASEMAP OBJECTS (With Basemap Attribution Credits) ---
         var basemap_Street = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { 
@@ -459,15 +454,14 @@
         var img_bounds_0_5 = [[-7.988909718893674,123.45236870011624],[-7.614120791972664,123.82817635588896]];
         var img_bounds_6 = [[-7.98956497569587,123.45250383362914],[-7.614775902795621,123.8283122323435]];
 
-        var layer_batutara_relief_0 = new L.imageOverlay('data/batutara_relief_0.png', img_bounds_0_5, {pane: 'pane_batutara_relief_0'}); map.addLayer(layer_batutara_relief_0);
-        var layer_batutara_slope_1 = new L.imageOverlay('data/batutara_slope_1.png', img_bounds_0_5, {pane: 'pane_batutara_slope_1'}); map.addLayer(layer_batutara_slope_1);
-        var layer_batutara_subaerial_2 = new L.imageOverlay('data/batutara_subaerial_2.png', img_bounds_0_5, {pane: 'pane_batutara_subaerial_2'}); map.addLayer(layer_batutara_subaerial_2);
-        var layer_batutara_TRI_3 = new L.imageOverlay('data/batutara_TRI_3.png', img_bounds_0_5, {pane: 'pane_batutara_TRI_3'}); map.addLayer(layer_batutara_TRI_3);
-        var layer_batutara_aspect_4 = new L.imageOverlay('data/batutara_aspect_4.png', img_bounds_0_5, {pane: 'pane_batutara_aspect_4'}); map.addLayer(layer_batutara_aspect_4);
+        var layer_relief_flow = new L.imageOverlay('data/relief_flow.png', img_bounds_0_5, {pane: 'pane_relief_flow'}); map.addLayer(layer_relief_flow);
+        var layer_slope = new L.imageOverlay('data/slope.png', img_bounds_0_5, {pane: 'pane_slope'}); map.addLayer(layer_slope);
+        var layer_geomorphons = new L.imageOverlay('data/geomorphons.png', img_bounds_0_5, {pane: 'pane_geomorphons'}); map.addLayer(layer_geomorphons);
+        var layer_TRI = new L.imageOverlay('data/TRI.png', img_bounds_0_5, {pane: 'pane_TRI'}); map.addLayer(layer_TRI);
         var layer_backscatter = new L.imageOverlay('data/backscatter.png', img_bounds_0_5, {pane: 'pane_backscatter'}); map.addLayer(layer_backscatter);
-        var layer_batutara_depth_6 = new L.imageOverlay('data/batutara_depth_6.png', img_bounds_6, {pane: 'pane_batutara_depth_6'}); map.addLayer(layer_batutara_depth_6);
+        var layer_bathy_elev = new L.imageOverlay('data/bathy_elev.png', img_bounds_6, {pane: 'pane_bathy_elev'}); map.addLayer(layer_bathy_elev);
 
-        var bounds_group = new L.featureGroup([layer_batutara_relief_0, layer_batutara_slope_1, layer_batutara_subaerial_2, layer_batutara_TRI_3, layer_batutara_aspect_4, layer_backscatter, layer_batutara_depth_6]);
+        var bounds_group = new L.featureGroup([layer_relief_flow, layer_slope, layer_geomorphons, layer_batutara_TRI_3, layer_backscatter, layer_bathy_elev]);
 
         L.ImageOverlay.include({ getBounds: function () { return this._bounds; } });
 
@@ -492,16 +486,14 @@
             var slopeOn = document.getElementById('chk-slope').checked;
             var backOn = document.getElementById('chk-backscatter').checked;
             var triOn = document.getElementById('chk-tri').checked;
-            var aspectOn = document.getElementById('chk-aspect').checked;
             var subaerialOn = document.getElementById('chk-subaerial').checked;
 
-            depthOn ? (!map.hasLayer(layer_batutara_depth_6) && map.addLayer(layer_batutara_depth_6)) : (map.hasLayer(layer_batutara_depth_6) && map.removeLayer(layer_batutara_depth_6));
-            reliefOn ? (!map.hasLayer(layer_batutara_relief_0) && map.addLayer(layer_batutara_relief_0)) : (map.hasLayer(layer_batutara_relief_0) && map.removeLayer(layer_batutara_relief_0));
-            slopeOn ? (!map.hasLayer(layer_batutara_slope_1) && map.addLayer(layer_batutara_slope_1)) : (map.hasLayer(layer_batutara_slope_1) && map.removeLayer(layer_batutara_slope_1));
+            depthOn ? (!map.hasLayer(layer_bathy_elev) && map.addLayer(layer_bathy_elev)) : (map.hasLayer(layer_bathy_elev) && map.removeLayer(layer_bathy_elev));
+            reliefOn ? (!map.hasLayer(layer_relief_flow) && map.addLayer(layer_relief_flow)) : (map.hasLayer(layer_relief_flow) && map.removeLayer(layer_relief_flow));
+            slopeOn ? (!map.hasLayer(layer_slope) && map.addLayer(layer_slope)) : (map.hasLayer(layer_slope) && map.removeLayer(layer_slope));
             backOn ? (!map.hasLayer(layer_backscatter) && map.addLayer(layer_backscatter)) : (map.hasLayer(layer_backscatter) && map.removeLayer(layer_backscatter));
-            triOn ? (!map.hasLayer(layer_batutara_TRI_3) && map.addLayer(layer_batutara_TRI_3)) : (map.hasLayer(layer_batutara_TRI_3) && map.removeLayer(layer_batutara_TRI_3));
-            aspectOn ? (!map.hasLayer(layer_batutara_aspect_4) && map.addLayer(layer_batutara_aspect_4)) : (map.hasLayer(layer_batutara_aspect_4) && map.removeLayer(layer_batutara_aspect_4));
-            subaerialOn ? (!map.hasLayer(layer_batutara_subaerial_2) && map.addLayer(layer_batutara_subaerial_2)) : (map.hasLayer(layer_batutara_subaerial_2) && map.removeLayer(layer_batutara_subaerial_2));
+            triOn ? (!map.hasLayer(layer_TRI) && map.addLayer(layer_TRI)) : (map.hasLayer(layer_TRI) && map.removeLayer(layer_TRI));
+            subaerialOn ? (!map.hasLayer(layer_geomorphons) && map.addLayer(layer_geomorphons)) : (map.hasLayer(layer_geomorphons) && map.removeLayer(layer_geomorphons));
         }
 
         // --- 6. POPUP CORE ENGINE FUNCTIONALITIES ---
